@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graphics Gallery v2 - Brawl Arena</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .header h1 span {
+            color: #ffd700;
+        }
+
+        .header-version {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-left: 10px;
+        }
+
+        .back-btn {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            font-size: 14px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: grid;
+            grid-template-columns: 220px 1fr 340px;
+            gap: 15px;
+            padding: 15px;
+            height: calc(100vh - 70px);
+        }
+
+        /* Presets Panel */
+        .presets-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .presets-panel h2 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #ffd700;
+        }
+
+        .preset-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .preset-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(3px);
+        }
+
+        .preset-card.active {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.15);
+        }
+
+        .preset-card h3 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .preset-card p {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.3;
+        }
+
+        .preset-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .preset-tag {
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .preset-tag.weather { background: rgba(100, 180, 255, 0.3); }
+        .preset-tag.effect { background: rgba(255, 100, 150, 0.3); }
+        .preset-tag.time { background: rgba(255, 200, 100, 0.3); }
+
+        .preset-color-dots {
+            display: flex;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .color-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Preview Panel */
+        .preview-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .preview-header {
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .preview-header h2 {
+            font-size: 16px;
+        }
+
+        .preview-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .control-btn.active {
+            background: #ffd700;
+            color: #1a1a2e;
+        }
+
+        #preview-canvas {
+            flex: 1;
+            width: 100%;
+        }
+
+        .preview-nav {
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            font-size: 13px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Info Panel - Tabbed */
+        .info-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .preset-info-header {
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .current-preset-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #ffd700;
+        }
+
+        .current-preset-desc {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.4;
+        }
+
+        /* Tabs */
+        .settings-tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 5px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn:hover {
+            color: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            color: #ffd700;
+            border-bottom-color: #ffd700;
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .tab-icon {
+            display: block;
+            font-size: 16px;
+            margin-bottom: 3px;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .settings-group {
+            margin-bottom: 15px;
+        }
+
+        .settings-group h4 {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Setting Controls */
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+        }
+
+        .setting-row .label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .setting-row .value {
+            font-size: 12px;
+            font-weight: bold;
+            color: #ffd700;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        /* Slider */
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 80px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: #ffd700;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Dropdown */
+        select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: #ffd700;
+        }
+
+        select option {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        /* Color Picker */
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            cursor: pointer;
+            padding: 0;
+            background: none;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 4px;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 40px;
+            height: 20px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: #ffd700;
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Color Preview */
+        .color-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .color-swatch {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        .color-swatch::after {
+            content: attr(data-name);
+            position: absolute;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 8px;
+            white-space: nowrap;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Apply Button */
+        .apply-section {
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .apply-btn {
+            width: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .apply-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-overlay h1 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            animation: pulse 1.5s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Weather/Effect indicators in preview */
+        .effect-indicator {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            gap: 6px;
+            z-index: 10;
+        }
+
+        .effect-badge {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loading">
+        <h1>Loading Gallery v2...</h1>
+        <div class="spinner"></div>
+    </div>
+
+    <header class="header">
+        <h1><span>Graphics</span> Gallery <span class="header-version">v2</span></h1>
+        <a href="index.html" class="back-btn">Back to Game</a>
+    </header>
+
+    <main class="main-container">
+        <!-- Presets List -->
+        <aside class="presets-panel">
+            <h2>Presets (14)</h2>
+            <div id="presets-list">
+                <!-- Populated by JS -->
+            </div>
+        </aside>
+
+        <!-- Preview Area -->
+        <section class="preview-panel">
+            <div class="preview-header">
+                <h2>Preview</h2>
+                <div class="preview-controls">
+                    <button class="control-btn active" id="auto-rotate-btn">Rotate</button>
+                    <button class="control-btn" id="show-effects-btn">Effects</button>
+                    <button class="control-btn" id="show-weather-btn">Weather</button>
+                </div>
+            </div>
+            <div id="preview-canvas" style="position: relative;">
+                <div class="effect-indicator" id="effect-indicator">
+                    <!-- Dynamic badges -->
+                </div>
+            </div>
+            <div class="preview-nav">
+                <button class="nav-btn" id="prev-btn">Previous</button>
+                <button class="nav-btn" id="next-btn">Next</button>
+            </div>
+        </section>
+
+        <!-- Info Panel with Tabs -->
+        <aside class="info-panel">
+            <div class="preset-info-header">
+                <div class="current-preset-name" id="preset-name">Classic</div>
+                <div class="current-preset-desc" id="preset-desc">The original game style with balanced cel-shading.</div>
+            </div>
+
+            <!-- Settings Tabs -->
+            <div class="settings-tabs">
+                <button class="tab-btn active" data-tab="shader">
+                    <span class="tab-icon">&#9998;</span>
+                    Shader
+                </button>
+                <button class="tab-btn" data-tab="post">
+                    <span class="tab-icon">&#10024;</span>
+                    Post
+                </button>
+                <button class="tab-btn" data-tab="lighting">
+                    <span class="tab-icon">&#9788;</span>
+                    Light
+                </button>
+                <button class="tab-btn" data-tab="animation">
+                    <span class="tab-icon">&#9654;</span>
+                    Anim
+                </button>
+                <button class="tab-btn" data-tab="environment">
+                    <span class="tab-icon">&#127795;</span>
+                    Env
+                </button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Shader Tab -->
+                <div class="tab-pane active" id="tab-shader">
+                    <div class="settings-group">
+                        <h4>Cel Shading</h4>
+                        <div class="setting-row">
+                            <span class="label">Bands</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-bands" min="2" max="8" value="4">
+                                <span class="value" id="val-bands">4</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Ambient</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-ambient" min="0" max="100" value="35">
+                                <span class="value" id="val-ambient">0.35</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Outline</h4>
+                        <div class="setting-row">
+                            <span class="label">Thickness</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-outline" min="0" max="10" value="3">
+                                <span class="value" id="val-outline">0.03</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Color</span>
+                            <input type="color" id="ctrl-outline-color" value="#000000">
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Style</span>
+                            <select id="ctrl-outline-style">
+                                <option value="solid">Solid</option>
+                                <option value="sketchy">Sketchy</option>
+                                <option value="double">Double</option>
+                                <option value="none">None</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Rim & Specular</h4>
+                        <div class="setting-row">
+                            <span class="label">Rim Strength</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-rim" min="0" max="100" value="30">
+                                <span class="value" id="val-rim">0.3</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Rim Color</span>
+                            <input type="color" id="ctrl-rim-color" value="#ffffff">
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Specular</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-specular" min="0" max="100" value="0">
+                                <span class="value" id="val-specular">0.0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Shapes</h4>
+                        <div class="setting-row">
+                            <span class="label">Character</span>
+                            <select id="ctrl-char-shape">
+                                <option value="round">Round</option>
+                                <option value="tall">Tall</option>
+                                <option value="chibi">Chibi</option>
+                            </select>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Trees</span>
+                            <select id="ctrl-tree-shape">
+                                <option value="classic">Classic</option>
+                                <option value="round">Round</option>
+                                <option value="pine">Pine</option>
+                            </select>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Rocks</span>
+                            <select id="ctrl-rock-shape">
+                                <option value="natural">Natural</option>
+                                <option value="angular">Angular</option>
+                                <option value="smooth">Smooth</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Colors</h4>
+                        <div class="color-preview" id="color-preview">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post-Processing Tab -->
+                <div class="tab-pane" id="tab-post">
+                    <div class="settings-group">
+                        <h4>Bloom</h4>
+                        <div class="setting-row">
+                            <span class="label">Enabled</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="ctrl-bloom-enabled">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Strength</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-bloom-strength" min="0" max="300" value="100">
+                                <span class="value" id="val-bloom-strength">1.0</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Radius</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-bloom-radius" min="0" max="100" value="50">
+                                <span class="value" id="val-bloom-radius">0.5</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Threshold</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-bloom-threshold" min="0" max="100" value="80">
+                                <span class="value" id="val-bloom-threshold">0.8</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Vignette</h4>
+                        <div class="setting-row">
+                            <span class="label">Enabled</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="ctrl-vignette-enabled">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Intensity</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-vignette-intensity" min="0" max="100" value="30">
+                                <span class="value" id="val-vignette-intensity">0.3</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Radius</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-vignette-radius" min="30" max="80" value="50">
+                                <span class="value" id="val-vignette-radius">0.5</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Color Grading</h4>
+                        <div class="setting-row">
+                            <span class="label">Contrast</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-contrast" min="50" max="150" value="100">
+                                <span class="value" id="val-contrast">1.0</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Saturation</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-saturation" min="0" max="200" value="100">
+                                <span class="value" id="val-saturation">1.0</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Brightness</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-brightness" min="50" max="150" value="100">
+                                <span class="value" id="val-brightness">1.0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Effects</h4>
+                        <div class="setting-row">
+                            <span class="label">Chromatic Aberration</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-aberration" min="0" max="30" value="0">
+                                <span class="value" id="val-aberration">0.000</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Pixelation</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-pixelation" min="1" max="8" value="1">
+                                <span class="value" id="val-pixelation">1</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lighting Tab -->
+                <div class="tab-pane" id="tab-lighting">
+                    <div class="settings-group">
+                        <h4>Time of Day</h4>
+                        <div class="setting-row">
+                            <span class="label">Preset</span>
+                            <select id="ctrl-time-of-day">
+                                <option value="noon">Noon</option>
+                                <option value="dawn">Dawn</option>
+                                <option value="sunset">Sunset</option>
+                                <option value="night">Night</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Sun Position</h4>
+                        <div class="setting-row">
+                            <span class="label">Angle</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-light-angle" min="0" max="360" value="45">
+                                <span class="value" id="val-light-angle">45&#176;</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="label">Elevation</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-light-elevation" min="20" max="80" value="60">
+                                <span class="value" id="val-light-elevation">60&#176;</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Shadows</h4>
+                        <div class="setting-row">
+                            <span class="label">Softness</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-shadow-softness" min="0" max="4" value="1">
+                                <span class="value" id="val-shadow-softness">1</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Glow</h4>
+                        <div class="setting-row">
+                            <span class="label">Intensity</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-glow" min="0" max="300" value="150">
+                                <span class="value" id="val-glow">1.5</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Animation Tab -->
+                <div class="tab-pane" id="tab-animation">
+                    <div class="settings-group">
+                        <h4>Squash & Stretch</h4>
+                        <div class="setting-row">
+                            <span class="label">Intensity</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-squash-intensity" min="0" max="200" value="100">
+                                <span class="value" id="val-squash-intensity">1.0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Idle Animation</h4>
+                        <div class="setting-row">
+                            <span class="label">Bounce Amount</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-bounce-amount" min="0" max="20" value="8">
+                                <span class="value" id="val-bounce-amount">0.08</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Speed</h4>
+                        <div class="setting-row">
+                            <span class="label">Animation Speed</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-anim-speed" min="50" max="200" value="100">
+                                <span class="value" id="val-anim-speed">1.0x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Environment Tab -->
+                <div class="tab-pane" id="tab-environment">
+                    <div class="settings-group">
+                        <h4>Ground</h4>
+                        <div class="setting-row">
+                            <span class="label">Pattern</span>
+                            <select id="ctrl-ground-pattern">
+                                <option value="checkered">Checkered</option>
+                                <option value="solid">Solid</option>
+                                <option value="grass">Grass Texture</option>
+                                <option value="hex">Hex Tiles</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Weather</h4>
+                        <div class="setting-row">
+                            <span class="label">Type</span>
+                            <select id="ctrl-weather">
+                                <option value="none">None</option>
+                                <option value="rain">Rain</option>
+                                <option value="snow">Snow</option>
+                                <option value="leaves">Falling Leaves</option>
+                                <option value="dust">Dust</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Ambient Particles</h4>
+                        <div class="setting-row">
+                            <span class="label">Type</span>
+                            <select id="ctrl-ambient-particles">
+                                <option value="none">None</option>
+                                <option value="sparkles">Sparkles</option>
+                                <option value="pollen">Pollen</option>
+                                <option value="fireflies">Fireflies</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h4>Decoration</h4>
+                        <div class="setting-row">
+                            <span class="label">Prop Density</span>
+                            <div class="slider-container">
+                                <input type="range" id="ctrl-prop-density" min="50" max="200" value="100">
+                                <span class="value" id="val-prop-density">1.0x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="apply-section">
+                <button class="apply-btn" id="apply-btn">Apply to Game</button>
+            </div>
+        </aside>
+    </main>
+
+    <script src="https://unpkg.com/three@0.155.0/build/three.min.js"></script>
+    <script src="js/shaders.js"></script>
+    <script src="js/gallery.js"></script>
+</body>
+</html>

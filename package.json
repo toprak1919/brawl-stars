@@ -1,0 +1,19 @@
+{
+  "name": "brawl-stars-2.5d",
+  "version": "1.0.0",
+  "description": "A 2.5D cartoony action game with distinctive graphics",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server -p 8080 -c-1",
+    "dev": "npx http-server -p 8080 -c-1 -o"
+  },
+  "keywords": [
+    "game",
+    "2.5d",
+    "cartoony",
+    "three.js",
+    "webgl"
+  ],
+  "author": "",
+  "license": "MIT"
+}
